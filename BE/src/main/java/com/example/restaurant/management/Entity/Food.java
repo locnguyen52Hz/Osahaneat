@@ -2,6 +2,8 @@ package com.example.restaurant.management.Entity;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "foods")
 public class Food {
@@ -35,6 +37,12 @@ public class Food {
     @JoinColumn(name = "shop_id", nullable = false)
     private Shop shop;
 
+    @OneToMany(mappedBy = "food")
+    private List<FoodVersion> versions;
+
+    @ManyToOne
+    @JoinColumn(name = "current_version_id")
+    private FoodVersion currentVersion;
 
     public boolean isDeleted() {
         return deleted;
@@ -108,4 +116,19 @@ public class Food {
         this.price = price;
     }
 
+    public List<FoodVersion> getVersions() {
+        return versions;
+    }
+
+    public void setVersions(List<FoodVersion> versions) {
+        this.versions = versions;
+    }
+
+    public FoodVersion getCurrentVersion() {
+        return currentVersion;
+    }
+
+    public void setCurrentVersion(FoodVersion currentVersion) {
+        this.currentVersion = currentVersion;
+    }
 }

@@ -20,6 +20,10 @@ public class OrdersItem {
     @Column(name = "quantity", nullable = false)
     private int quantity;
 
+    @ManyToOne
+    @JoinColumn(name = "food_version_id", nullable = false)
+    private FoodVersion foodVersion;
+
     public Integer getId() {
         return id;
     }
@@ -50,5 +54,13 @@ public class OrdersItem {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public FoodVersion getFoodVersion() {
+        return foodVersion;
+    }
+
+    public void setFoodVersion(FoodVersion foodVersion) {
+        this.foodVersion = foodVersion;
     }
 }

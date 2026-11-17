@@ -6,5 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface FoodVersionRepository  extends JpaRepository<FoodVersion, Integer> {
+    FoodVersion findFoodVersionByFood_IdAndVersion(Integer foodId, Integer version);
 
 }

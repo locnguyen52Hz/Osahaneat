@@ -23,8 +23,7 @@ public class Food {
     @Column(name = "deleted")
     private boolean deleted;
 
-    @Column(name = "price")
-    private double price;
+
 
     @Column(name = "rating")
     private double rating = 0;
@@ -108,13 +107,6 @@ public class Food {
         this.description = description;
     }
 
-    public double getPrice() {
-        return price;
-    }
-
-    public void setPrice(double price) {
-        this.price = price;
-    }
 
     public List<FoodVersion> getVersions() {
         return versions;

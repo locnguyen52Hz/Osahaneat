@@ -36,11 +36,11 @@ public class BuyerFoodServiceImp implements FoodService {
             throw new RuntimeException("Category not found");
         }
         List<FoodDto> foodDtoList = new ArrayList<>();
-        List<Food> foodList = foodRepository.findFoodByCategory_IdAndShop_IdAndDeletedFalse(category.getId(), shop.getId());
+        List<Food> foodList = foodRepository.findFoodsWithCurrentVersion(category.getId(), shop.getId());
         for (Food food : foodList) {
             FoodDto foodDTO = new FoodDto();
             foodDTO.setFoodName(food.getName());
-            foodDTO.setPrice(food.getPrice());
+            foodDTO.setPrice(food.getCurrentVersion().getPrice());
             foodDTO.setImage(food.getImage());
             foodDTO.setDescription(food.getDescription());
             foodDTO.setFoodId(food.getId());

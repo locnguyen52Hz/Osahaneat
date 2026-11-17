@@ -13,6 +13,7 @@ import com.example.restaurant.management.Service.Orders.Imp.BuyerOrdersServiceIm
 import com.example.restaurant.management.dto.OrderItemDto;
 import com.example.restaurant.management.dto.OrderTimeLineDto;
 import com.example.restaurant.management.dto.OrdersDto;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -41,25 +42,10 @@ public class OrdersController {
     @Autowired
     BuyerOrdersServiceImp buyerOrdersServiceImp;
 
-    @PostMapping("/create-orders")
-    @PreAuthorize("hasAnyRole('ROLE_BUYER')")
-    public ResponseEntity<?> createOrder(@RequestBody OrdersRequest ordersRequest, @RequestHeader("Authorization") String authorization) {
-
-        ResponseData responseData = new ResponseData();
-        OrdersDto ordersDTO = buyerOrdersServiceImp.createOrder(ordersRequest, authorization);
-
-        // sau khi tạo order, gửi thông báo cho shop_manager
-        simpMessagingTemplate.convertAndSendToUser(String.valueOf(ordersDTO.getPartnerId()), "/queue/notify", ordersDTO);
-        responseData.setData(ordersDTO);
-        responseData.setSuccess(true);
-        responseData.setMessage("Order created successfully");
-        responseData.setStatus(HttpStatus.CREATED.value());
-        return new ResponseEntity<>(responseData, HttpStatus.OK);
-    }
-
     @PostMapping("/buy-now")
     @PreAuthorize("hasAnyRole('ROLE_BUYER')")
-    public ResponseEntity<?> buyNowOrder(@RequestBody BuyNowRequest buyNowRequest, @RequestHeader("Authorization") String authorization) {
+    public ResponseEntity<?> buyNowOrder(@RequestBody @Valid BuyNowRequest buyNowRequest,
+                                         @RequestHeader("Authorization") String authorization) {
         ResponseData responseData = new ResponseData();
         OrdersDto ordersDto = buyerOrdersServiceImp.buyNow(buyNowRequest, authorization);
 
@@ -74,7 +60,8 @@ public class OrdersController {
 
     @PostMapping("/from-cart")
     @PreAuthorize("hasAnyRole('ROLE_BUYER')")
-    public ResponseEntity<?> createOrderFromCart(@RequestBody CreateOrderFromCartRequest ordersRequest, @RequestHeader("Authorization") String authorization) {
+    public ResponseEntity<?> createOrderFromCart(@RequestBody @Valid CreateOrderFromCartRequest ordersRequest,
+                                                 @RequestHeader("Authorization") String authorization) {
         ResponseData responseData = new ResponseData();
         OrdersDto ordersDTO = buyerOrdersServiceImp.createOrderFromCart(ordersRequest, authorization);
         simpMessagingTemplate.convertAndSendToUser(String.valueOf(ordersDTO.getPartnerId()), "/queue/notify", ordersDTO);
@@ -87,7 +74,8 @@ public class OrdersController {
 
     @PatchMapping("/{orderId}/status/{status}")
     @PreAuthorize("hasAnyRole('ROLE_BUYER','ROLE_SHOP_MANAGER')")
-    public ResponseEntity<?> updateStatusOrder(@RequestHeader("Authorization") String authorization, @PathVariable OrdersStatus status, @PathVariable Integer orderId) {
+    public ResponseEntity<?> updateStatusOrder(@RequestHeader("Authorization") String authorization,
+                                               @PathVariable OrdersStatus status, @PathVariable Integer orderId) {
         ResponseData responseData = new ResponseData();
         OrdersDto ordersDTO = commonOrdersService.updateOrderStatus(authorization, status, orderId);
         notificationService.notifyOrderUpdate(ordersDTO);
@@ -100,7 +88,8 @@ public class OrdersController {
 
     @GetMapping("/previous")
     @PreAuthorize("hasAnyRole('ROLE_BUYER','ROLE_SHOP_MANAGER')")
-    public ResponseEntity<?> getOrdersByStatus(@RequestHeader("Authorization") String authorization, @RequestParam int page) {
+    public ResponseEntity<?> getOrdersByStatus(@RequestHeader("Authorization") String authorization,
+                                               @RequestParam int page) {
         ResponseData responseData = new ResponseData();
         Page<OrdersDto> ordersDTO = commonOrdersService.getPreviousOrders(authorization, page);
         Map<String, Object> map = new HashMap<>();
@@ -151,7 +140,8 @@ public class OrdersController {
 
     @GetMapping("/items")
     @PreAuthorize("hasAnyRole('ROLE_BUYER', 'ROLE_SHOP_MANAGER')")
-    public ResponseEntity<?> getOrdersItems(@RequestHeader("Authorization") String authorization, @RequestParam Integer orderId) {
+    public ResponseEntity<?> getOrdersItems(@RequestHeader("Authorization") String authorization,
+                                            @RequestParam Integer orderId) {
         ResponseData responseData = new ResponseData();
         List<OrderItemDto> ordersItemList = commonOrdersService.getOrdersItems(authorization, orderId);
         responseData.setData(ordersItemList);
@@ -182,7 +172,8 @@ public class OrdersController {
 
     @PostMapping("/create-rating")
     @PreAuthorize("hasAnyRole('ROLE_BUYER')")
-    public ResponseEntity<?> createRating(@RequestBody CreateRatingRequest createRatingRequest, @RequestHeader("Authorization") String authorization) {
+    public ResponseEntity<?> createRating(@RequestBody CreateRatingRequest createRatingRequest,
+                                          @RequestHeader("Authorization") String authorization) {
         ResponseData responseData = new ResponseData();
         responseData.setData(buyerOrdersServiceImp.createRating(createRatingRequest, authorization));
         responseData.setSuccess(true);
@@ -194,7 +185,8 @@ public class OrdersController {
 
     @GetMapping("/timeline")
     @PreAuthorize("hasAnyRole('ROLE_BUYER','ROLE_SHOP_MANAGER')")
-    public ResponseEntity<?> getOrderTimeline(@RequestHeader("Authorization") String authorization, @RequestParam Integer orderId) {
+    public ResponseEntity<?> getOrderTimeline(@RequestHeader("Authorization") String authorization,
+                                              @RequestParam Integer orderId) {
         ResponseData responseData = new ResponseData();
         responseData.setData(commonOrdersService.getOrderTimeLineItems(authorization, orderId));
         responseData.setSuccess(true);
@@ -205,7 +197,8 @@ public class OrdersController {
 
     @GetMapping("/details")
     @PreAuthorize("hasAnyRole('ROLE_BUYER','ROLE_SHOP_MANAGER')")
-    public ResponseEntity<?>getOrderDetails(@RequestHeader("Authorization") String authorization, @RequestParam Integer orderId) {
+    public ResponseEntity<?>getOrderDetails(@RequestHeader("Authorization") String authorization,
+                                            @RequestParam Integer orderId) {
         ResponseData responseData = new ResponseData();
         responseData.setData(commonOrdersService.getOrderDetails(authorization, orderId));
         responseData.setSuccess(true);

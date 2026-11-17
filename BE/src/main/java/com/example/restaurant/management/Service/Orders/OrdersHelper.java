@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class OrdersHelper {
@@ -79,35 +81,66 @@ public class OrdersHelper {
                     dto.setFoodId(item.getFood().getId());
                     dto.setFoodName(item.getFood().getName());
                     dto.setQuantity(item.getQuantity());
-                    dto.setPrice(item.getFood().getPrice());
+                    dto.setPrice(item.getFoodVersion().getPrice());
                     return dto;
                 })
                 .toList();
     }
 
-    public OrdersDto calculateOrderPrice(OrdersRequest ordersRequest) {
-        //lấy thông tin shop
-        Shop shop = shopsRepository.findById(ordersRequest.getShopId()).orElseThrow(() -> new EntityNotFoundException("Shop not found"));
 
-        //tính giá món
+    public OrdersDto calculateOrderPrice(OrdersRequest ordersRequest) {
+        // Lấy thông tin shop
+        Shop shop = shopsRepository.findById(ordersRequest.getShopId())
+                .orElseThrow(() -> new EntityNotFoundException("Shop not found"));
+
+        // Lấy danh sách Food cùng currentVersion
+        List<Integer> foodIds = ordersRequest.getFoods()
+                .stream()
+                .map(OrdersItemRequest::getFoodId)
+                .distinct()
+                .toList();
+
+        List<Food> foods = foodRepository
+                .findAllWithCurrentVersionByIdIn(foodIds);
+
+        // Chuyển List thành Map để tra cứu Food
+        Map<Integer, Food> foodMap = foods.stream()
+                .collect(Collectors.toMap(
+                        Food::getId,
+                        Function.identity()
+                ));
+
+        // Tính subtotal
         double subtotal = 0;
 
         for (OrdersItemRequest item : ordersRequest.getFoods()) {
-            Food food = foodRepository.findFoodById(item.getFoodId());
+            Food food = foodMap.get(item.getFoodId());
+
             if (food == null) {
                 throw new RuntimeException("Food not found");
             }
-            double itemTotal = food.getPrice() * item.getQuantity();
-            subtotal = subtotal + itemTotal;
+
+            double itemTotal = food.getCurrentVersion().getPrice()
+                               * item.getQuantity();
+
+            subtotal += itemTotal;
         }
+
+        // Tính phí vận chuyển
+        double shippingFee = routesService.getShippingFee(
+                ordersRequest.getFromLongitude(),
+                ordersRequest.getFromLatitude(),
+                shop.getId()
+        );
+
         OrdersDto ordersDTO = new OrdersDto();
         ordersDTO.setSubtotal(subtotal);
-        double shippingFee = routesService.getShippingFee(ordersRequest.getFromLongitude(), ordersRequest.getFromLatitude(), shop.getId());
         ordersDTO.setShippingFee(shippingFee);
         ordersDTO.setTotalAmount(shippingFee + subtotal);
 
         return ordersDTO;
     }
+
 
     public List<OrderTimeLineDto> groupOrders(List<OrderTimeLineRowDto> rows) {
         Map<Integer, OrderTimeLineDto> map = new LinkedHashMap<>();

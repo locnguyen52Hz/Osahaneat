@@ -1,14 +1,34 @@
 package com.example.restaurant.management.Payload.Request;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.hibernate.validator.constraints.Length;
+
 import java.util.List;
 
 public class OrdersRequest {
+    @NotNull
     private Integer shopId;
+
+    @NotEmpty
+    @Valid
     private List<OrdersItemRequest> foods;
+
+    @NotBlank
     private String deliveredTo;
+
+    @Length(max = 500)
     private String note;
-    private double fromLatitude;
-    private double fromLongitude;
+
+    @NotNull
+    @DecimalMin("-90.0")
+    @DecimalMax("90.0")
+    private Double fromLatitude;
+
+    @NotNull
+    @DecimalMin("-180.0")
+    @DecimalMax("180.0")
+    private Double fromLongitude;
 
 
     public double getFromLatitude() {

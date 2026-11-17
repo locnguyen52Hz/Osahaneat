@@ -6,6 +6,7 @@ import com.example.restaurant.management.Payload.ResponseData;
 import com.example.restaurant.management.Service.Cart.BuyerCartService;
 import com.example.restaurant.management.dto.AddToCartResponseDto;
 import com.example.restaurant.management.dto.CartDto;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class CartController {
     @PostMapping("/add-to-cart")
     @PreAuthorize("hasAnyRole('ROLE_BUYER')")
     public ResponseEntity<?> addToCart(@RequestHeader("Authorization") String authorization,
-                                       @RequestBody AddToCartRequest addToCartRequest) {
+                                       @RequestBody @Valid AddToCartRequest addToCartRequest) {
         ResponseData responseData = new ResponseData();
         AddToCartResponseDto addToCartResponseDto = buyerCartService.addItemToCart(authorization, addToCartRequest);
         responseData.setData(addToCartResponseDto);

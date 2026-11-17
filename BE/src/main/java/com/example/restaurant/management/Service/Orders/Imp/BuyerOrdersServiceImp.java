@@ -21,6 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -120,8 +124,8 @@ public class BuyerOrdersServiceImp implements OrdersService {
     }
 
 
+    @Transactional
     public OrdersDto createOrder(OrdersRequest ordersRequest, String authHeader) {
-        // lấy user từ token
 
         Integer buyerId = jwtHelper.getUserID(authHeader);
 
@@ -130,7 +134,8 @@ public class BuyerOrdersServiceImp implements OrdersService {
             throw new RuntimeException("User not found");
         }
 
-        Shop shop = shopsRepository.findById(ordersRequest.getShopId()).orElseThrow(() -> new EntityNotFoundException("Shop not found"));
+        Shop shop = shopsRepository.findById(ordersRequest.getShopId()).orElseThrow(()
+                -> new EntityNotFoundException("Shop not found"));
 
         // Tạo order
         Order order = new Order();
@@ -161,26 +166,43 @@ public class BuyerOrdersServiceImp implements OrdersService {
         orderStatusHistory.setOrder(order);
         order.getStatusHistories().add(orderStatusHistory);
 
-        // Map OrderItemRequests -> OrderItems
-        List<OrdersItem> ordersItems = ordersRequest.getFoods().stream().map(itemReq -> {
-            Food food = foodRepository.findFoodById(itemReq.getFoodId());
-            if (food == null) {
-                throw new RuntimeException("Food not found");
-            }
-            OrdersItem ordersItem = new OrdersItem();
-            ordersItem.setFood(food);
-            ordersItem.setQuantity(itemReq.getQuantity());
-            ordersItem.setOrder(order);
 
-            return ordersItem;
-        }).toList();
+        List<Integer> foodIds = ordersRequest.getFoods()
+                .stream()
+                .map(OrdersItemRequest::getFoodId)
+                .toList();
+
+        List<Food> foodList = foodRepository
+                .findAllWithCurrentVersionById(foodIds);
+
+
+        Map<Integer, Food> foodMap = foodList.stream()
+                .collect(Collectors.toMap(Food::getId, Function.identity()));
+
+        List<OrdersItem> ordersItems = new ArrayList<>();
+
+        for (OrdersItemRequest foodRequest : ordersRequest.getFoods()) {
+            OrdersItem ordersItem = new OrdersItem();
+
+            Food food = Optional.ofNullable(foodMap.get(foodRequest.getFoodId()))
+                    .orElseThrow(() -> new EntityNotFoundException("Food not found"));
+
+            if (!food.getShop().getId().equals(shop.getId())) {
+                throw new IllegalArgumentException("Food does not belong to this shop");
+            }
+            ordersItem.setFood(food);
+            ordersItem.setQuantity(foodRequest.getQuantity());
+            ordersItem.setOrder(order);
+            ordersItem.setFoodVersion(food.getCurrentVersion());
+
+            ordersItems.add(ordersItem);
+        }
         order.setOrderItems(ordersItems);
 
         // Tính tiền
-
         double subTotal = 0;
         for (OrdersItem item : ordersItems) {
-            double price = item.getFood().getPrice();
+            double price = item.getFoodVersion().getPrice();
             int quantity = item.getQuantity();
             double total = price * quantity;
             subTotal += total;
@@ -188,12 +210,11 @@ public class BuyerOrdersServiceImp implements OrdersService {
         order.setSubtotal(subTotal);
         order.setTotalAmount(subTotal + shipFee);
 
-        // Lưu order (cascading sẽ tự lưu items nếu entity đã cấu hình CascadeType.ALL)
         ordersRepository.save(order);
 
         //Map sang dto
         OrdersDto ordersDTO = new OrdersDto();
-        ordersDTO.setPartnerId(shop.getManager().getId());
+        ordersDTO.setPartnerId(order.getUser().getId());
         ordersDTO.setPartnerName(order.getUser().getFullName());
         ordersDTO.setEstimatedDeliveryTime(order.getEstimatedDeliveryTime());
         ordersDTO.setOrderId(order.getId());
@@ -272,14 +293,14 @@ public class BuyerOrdersServiceImp implements OrdersService {
         if (order == null) {
             throw new RuntimeException("Orders not found");
         }
-        List<OrdersItem> ordersItems = ordersItemRepository.findByOrderId(order.getId());
+        List<OrdersItem> ordersItems = ordersItemRepository.findByOrderIdWithFoodAndVersion(order.getId());
         List<OrderItemDto> orderItemDtoList = new ArrayList<>();
         for (OrdersItem ordersItem : ordersItems) {
             OrderItemDto orderItemDTO = new OrderItemDto();
             orderItemDTO.setFoodName(ordersItem.getFood().getName());
             orderItemDTO.setQuantity(ordersItem.getQuantity());
             orderItemDTO.setFoodId(ordersItem.getFood().getId());
-            orderItemDTO.setPrice(ordersItem.getFood().getPrice());
+            orderItemDTO.setPrice(ordersItem.getFoodVersion().getPrice());
             orderItemDtoList.add(orderItemDTO);
 
         }

@@ -55,11 +55,10 @@ public class BuyerCartService {
         }
 
         // Gộp các food trùng nhau
-        Map<Integer, Integer> mergedItems = request.getCartItems().stream().collect(Collectors.toMap(CartItemRequest::getFoodId, CartItemRequest::getQuantity, Integer::sum));
+        Map<Integer, Integer> mergedItems = request.getCartItems().stream().collect(Collectors.toMap(CartItemRequest::getFoodId,
+                CartItemRequest::getQuantity, Integer::sum));
 
         List<Integer> foodIds = new ArrayList<>(mergedItems.keySet());
-
-//        List<Integer> foodIds = request.getCartItems().stream().map(CartItemRequest::getFoodId).toList();
 
         // Query toàn bộ food
         List<Food> foods = foodRepository.findAllById(foodIds);
@@ -88,9 +87,7 @@ public class BuyerCartService {
         Cart cart = cartRepository.findByUser_IdAndShop_Id(userId, shop.getId());
 
         if (cart == null) {
-
             cart = new Cart();
-
             cart.setUser(user);
             cart.setShop(shop);
             cart.setCreatedAt(now);
@@ -103,7 +100,8 @@ public class BuyerCartService {
         // Query cartItems 1 lần
         List<CartItem> existingCartItems = cartItemRepository.findByCart_IdAndFood_IdIn(cart.getId(), foodIds);
 
-        Map<Integer, CartItem> cartItemMap = existingCartItems.stream().collect(Collectors.toMap(item -> item.getFood().getId(), Function.identity()));
+        Map<Integer, CartItem> cartItemMap = existingCartItems.stream().collect(Collectors.toMap(
+                item -> item.getFood().getId(), Function.identity()));
 
         List<CartItem> cartItemsToSave = new ArrayList<>();
 
@@ -128,7 +126,6 @@ public class BuyerCartService {
                 cartItem.setQuantity(quantity);
 
             } else {
-
                 cartItem.setQuantity(cartItem.getQuantity() + quantity);
             }
 
@@ -148,7 +145,7 @@ public class BuyerCartService {
 
             dto.setFoodName(item.getFood().getName());
 
-            dto.setPrice(item.getFood().getPrice());
+            dto.setPrice(item.getFood().getCurrentVersion().getPrice());
 
             dto.setImage(item.getFood().getImage());
 
@@ -224,7 +221,8 @@ public class BuyerCartService {
         // 2. COLLECT IDS
         // ==========================
 
-        Set<Integer> foodIds = request.getCarts().stream().flatMap(c -> c.getItems().stream()).map(CartItemRequest::getFoodId).collect(Collectors.toSet());
+        Set<Integer> foodIds = request.getCarts().stream().flatMap(c -> c.getItems().stream())
+                .map(CartItemRequest::getFoodId).collect(Collectors.toSet());
 
         Set<Integer> shopIds = request.getCarts().stream().map(CartRequest::getShopId).collect(Collectors.toSet());
 
@@ -232,13 +230,16 @@ public class BuyerCartService {
         // 3. LOAD DATA
         // ==========================
 
-        Map<Integer, Food> foodMap = foodRepository.findAllById(foodIds).stream().collect(Collectors.toMap(Food::getId, Function.identity()));
+        Map<Integer, Food> foodMap = foodRepository.findAllById(foodIds).stream().collect(Collectors.
+                toMap(Food::getId, Function.identity()));
 
-        Map<Integer, Shop> shopMap = shopsRepository.findAllById(shopIds).stream().collect(Collectors.toMap(Shop::getId, Function.identity()));
+        Map<Integer, Shop> shopMap = shopsRepository.findAllById(shopIds).stream().collect(Collectors.
+                toMap(Shop::getId, Function.identity()));
 
         List<Cart> existingCarts = cartRepository.findByUser_IdAndShop_IdIn(userId, shopIds);
 
-        Map<Integer, Cart> cartMap = existingCarts.stream().collect(Collectors.toMap(c -> c.getShop().getId(), Function.identity()));
+        Map<Integer, Cart> cartMap = existingCarts.stream().collect(Collectors.
+                toMap(c -> c.getShop().getId(), Function.identity()));
 
         List<Cart> cartsToDelete = new ArrayList<>();
 
@@ -274,7 +275,8 @@ public class BuyerCartService {
             cart.setUpdatedAt(now);
 
             // map item hiện tại
-            Map<Integer, CartItem> existingItemMap = cart.getCartItems().stream().collect(Collectors.toMap(i -> i.getFood().getId(), Function.identity()));
+            Map<Integer, CartItem> existingItemMap = cart.getCartItems().stream().collect(Collectors.toMap(
+                    i -> i.getFood().getId(), Function.identity()));
 
 
             Set<Integer> requestFoodIds = cartReq.getItems().stream().map(CartItemRequest::getFoodId).collect(Collectors.toSet());
@@ -371,7 +373,7 @@ public class BuyerCartService {
                 itemDto.setQuantity(item.getQuantity());
                 itemDto.setFoodName(item.getFood().getName());
                 itemDto.setImage(item.getFood().getImage());
-                itemDto.setPrice(item.getFood().getPrice());
+                itemDto.setPrice(item.getFood().getCurrentVersion().getPrice());
                 itemDto.setDescription(item.getFood().getDescription());
                 cartItemsList.add(itemDto);
             }
@@ -410,7 +412,7 @@ public class BuyerCartService {
         dto.setId(item.getId());
         dto.setFoodId(item.getFood().getId());
         dto.setFoodName(item.getFood().getName());
-        dto.setPrice(item.getFood().getPrice());
+        dto.setPrice(item.getFood().getCurrentVersion().getPrice());
         dto.setImage(item.getFood().getImage());
         dto.setDescription(item.getFood().getDescription());
         dto.setQuantity(item.getQuantity());

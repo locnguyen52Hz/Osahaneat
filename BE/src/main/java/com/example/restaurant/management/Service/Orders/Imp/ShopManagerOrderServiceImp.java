@@ -146,13 +146,13 @@ public class ShopManagerOrderServiceImp implements OrdersService {
         if (order == null) {
             throw new RuntimeException("Orders not found");
         }
-        List<OrdersItem> ordersItems = ordersItemRepository.findByOrderId(order.getId());
+        List<OrdersItem> ordersItems = ordersItemRepository.findByOrderIdWithFoodAndVersion(order.getId());
         List<OrderItemDto> orderItemDtos = new ArrayList<>();
         for (OrdersItem ordersItem : ordersItems) {
             OrderItemDto orderItemDTO = new OrderItemDto();
             orderItemDTO.setFoodId(ordersItem.getFood().getId());
             orderItemDTO.setFoodName(ordersItem.getFood().getName());
-            orderItemDTO.setPrice(ordersItem.getFood().getPrice());
+            orderItemDTO.setPrice(ordersItem.getFoodVersion().getPrice());
             orderItemDTO.setQuantity(ordersItem.getQuantity());
             orderItemDTO.setImage(ordersItem.getFood().getImage());
             orderItemDtos.add(orderItemDTO);

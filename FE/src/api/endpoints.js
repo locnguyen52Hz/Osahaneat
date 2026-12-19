@@ -30,7 +30,6 @@ const endpoints = {
   order: {
     details: `${API_BASE_URL}/orders/details`,
     timeline: `${API_BASE_URL}/orders/timeline`,
-    create: `${API_BASE_URL}/orders/create-orders`,
     get_orders: `${API_BASE_URL}/orders`,
     updateStatus: (id, action) =>
       `${API_BASE_URL}/orders/${id}/status/${action}`,

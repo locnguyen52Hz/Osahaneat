@@ -36,7 +36,6 @@ function App() {
   const accessToken = useAuthStore((s) => s.accessToken);
   const refresh = useAuthStore((s) => s.refresh);
   const role = useAuthStore((s) => s.role);
-  // console.log(accessToken)
 
   const Initializer = role ? routes[role]?.initializer : null;
 
@@ -65,7 +64,7 @@ function App() {
     if (accessToken) {
       fetchUnreadMessage();
 
-      // detectCurrentLocation();
+      detectCurrentLocation();
     }
   }, [accessToken]);
 

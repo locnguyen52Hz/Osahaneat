@@ -11,7 +11,6 @@ function MessageItem({ msg, observeMessage }) {
 
   const retrySendMessage = useConversationStore((s) => s.retrySendMessage);
   const retryable = msg.status === "failed" && msg.retryCount < 3;
-  console.log(retryable);
   return (
     <div
       className={`${styles.message} ${

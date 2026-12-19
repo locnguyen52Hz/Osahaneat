@@ -31,7 +31,7 @@ public class FoodRepositoryImpl implements FoodRepositoryCustom {
                         f.food_name AS foodName,
                         f.image AS image,
                         f.description AS description,
-                        f.price AS price,
+                        fv.price AS price,
                         f.shop_id AS shopId,
                         s.shop_name AS shopName,
                         s.rating_count AS ratingCount,
@@ -44,7 +44,7 @@ public class FoodRepositoryImpl implements FoodRepositoryCustom {
                 
                     FROM foods f
                     JOIN shops s ON f.shop_id = s.id
-                
+                    JOIN food_versions fv ON f.current_version_id = fv.id
                     WHERE 1=1
                 
                     AND (:keyword IS NULL
@@ -124,11 +124,11 @@ public class FoodRepositoryImpl implements FoodRepositoryCustom {
 
         return switch (sortBy) {
 
-            case RATING_AVG -> " ORDER BY s.rating_avg DESC, distance ASC";
+            case RATING_AVG -> "ORDER BY s.rating_avg DESC, distance ASC";
 
-            case PRICE_ASC -> " ORDER BY f.price ASC, distance ASC";
+            case PRICE_ASC -> "ORDER BY fv.price ASC, distance ASC";
 
-            case PRICE_DESC -> " ORDER BY f.price DESC, distance ASC";
+            case PRICE_DESC -> "ORDER BY fv.price DESC, distance ASC";
         };
     }
 

@@ -1,10 +1,13 @@
 package com.example.restaurant.management.Entity;
 
+import com.example.restaurant.management.Enums.ActorType;
+import com.example.restaurant.management.Enums.CancellationReasonCode;
 import com.example.restaurant.management.dto.Location;
 import com.example.restaurant.management.Enums.OrdersStatus;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -72,7 +75,28 @@ public class Order {
     private OrdersStatus status;
 
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Column(name = "idempotency_key", length = 100)
+    private String idempotencyKey;
+
+    @Column(name = "service_date", nullable = false)
+    private LocalDate serviceDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cancelled_by")
+    private ActorType cancelledBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cancellation_reason_code")
+    private CancellationReasonCode cancellationReasonCode;
+
+    @Column(name = "cancellation_note", length = 500)
+    private String cancellationNote;
+
+    @Column(name = "completed_at")
+    private Instant completedAt;
+
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
     private List<OrderStatusHistory> statusHistories = new ArrayList<>();
 
     @Version
@@ -172,10 +196,6 @@ public class Order {
         return shop;
     }
 
-    public void setShops(Shop shop) {
-        this.shop = shop;
-    }
-
     public void setDistance(double distance) {
         this.distance = distance;
     }
@@ -214,6 +234,54 @@ public class Order {
 
     public List<OrderStatusHistory> getStatusHistories() {
         return statusHistories;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public void setIdempotencyKey(String idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
+    }
+
+    public LocalDate getServiceDate() {
+        return serviceDate;
+    }
+
+    public void setServiceDate(LocalDate serviceDate) {
+        this.serviceDate = serviceDate;
+    }
+
+    public ActorType getCancelledBy() {
+        return cancelledBy;
+    }
+
+    public void setCancelledBy(ActorType cancelledBy) {
+        this.cancelledBy = cancelledBy;
+    }
+
+    public CancellationReasonCode getCancellationReasonCode() {
+        return cancellationReasonCode;
+    }
+
+    public void setCancellationReasonCode(CancellationReasonCode cancellationReasonCode) {
+        this.cancellationReasonCode = cancellationReasonCode;
+    }
+
+    public String getCancellationNote() {
+        return cancellationNote;
+    }
+
+    public void setCancellationNote(String cancellationNote) {
+        this.cancellationNote = cancellationNote;
+    }
+
+    public Instant getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(Instant completedAt) {
+        this.completedAt = completedAt;
     }
 
     public void setStatusHistories(List<OrderStatusHistory> statusHistories) {

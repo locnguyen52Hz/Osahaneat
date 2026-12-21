@@ -62,12 +62,12 @@ public class OrdersHelper {
         Instant now = Instant.now();
 
         // 1. End current status
-        currentStatus.setEndTime(now);
+//        currentStatus.setEndTime(now);
 
         // 2. Create a new status
         OrderStatusHistory newStatusHistory = new OrderStatusHistory();
-        newStatusHistory.setStatus(newStatus);
-        newStatusHistory.setStartTime(now);
+//        newStatusHistory.setStatus(newStatus);
+//        newStatusHistory.setStartTime(now);
         newStatusHistory.setOrder(order);
 
         // 3. Add vào collection

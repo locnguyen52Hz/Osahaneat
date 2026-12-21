@@ -140,7 +140,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
         // Tạo order
         Order order = new Order();
         order.setUser(user);
-        order.setShops(shop);
+        order.setShop(shop);
         order.setDeliveredTo(ordersRequest.getDeliveredTo());
         order.setNote(ordersRequest.getNote());
         order.setFromLocation(new Location(ordersRequest.getFromLongitude(), ordersRequest.getFromLatitude()));

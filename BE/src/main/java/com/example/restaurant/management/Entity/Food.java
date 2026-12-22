@@ -23,8 +23,6 @@ public class Food {
     @Column(name = "deleted")
     private boolean deleted;
 
-
-
     @Column(name = "rating")
     private double rating = 0;
 
@@ -42,6 +40,9 @@ public class Food {
     @ManyToOne
     @JoinColumn(name = "current_version_id")
     private FoodVersion currentVersion;
+
+    @Column(name= "default_capacity")
+    private Integer defaultCapacity;
 
     public boolean isDeleted() {
         return deleted;
@@ -118,6 +119,14 @@ public class Food {
 
     public FoodVersion getCurrentVersion() {
         return currentVersion;
+    }
+
+    public Integer getDefaultCapacity() {
+        return defaultCapacity;
+    }
+
+    public void setDefaultCapacity(Integer defaultCapacity) {
+        this.defaultCapacity = defaultCapacity;
     }
 
     public void setCurrentVersion(FoodVersion currentVersion) {

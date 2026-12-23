@@ -2,6 +2,7 @@ package com.example.restaurant.management.Entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalTime;
 import java.util.List;
 
 @Entity
@@ -44,6 +45,15 @@ public class Shop {
 
     @Version
     private Integer version =0;
+
+    @Column(name = "open_time", nullable = false)
+    private LocalTime openTime = LocalTime.MIN;
+
+    @Column(name = "close_time", nullable = false)
+    private LocalTime closeTime = LocalTime.of(23, 59, 59);
+
+    @Column(name = "temporarily_closed", nullable = false)
+    private boolean temporarilyClosed = false;
 
 
     @OneToMany(mappedBy = "shop")
@@ -174,5 +184,29 @@ public class Shop {
 
     public void setVersion(Integer version) {
         this.version = version;
+    }
+
+    public LocalTime getOpenTime() {
+        return openTime;
+    }
+
+    public void setOpenTime(LocalTime openTime) {
+        this.openTime = openTime;
+    }
+
+    public LocalTime getCloseTime() {
+        return closeTime;
+    }
+
+    public void setCloseTime(LocalTime closeTime) {
+        this.closeTime = closeTime;
+    }
+
+    public boolean isTemporarilyClosed() {
+        return temporarilyClosed;
+    }
+
+    public void setTemporarilyClosed(boolean temporarilyClosed) {
+        this.temporarilyClosed = temporarilyClosed;
     }
 }

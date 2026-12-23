@@ -67,13 +67,12 @@ public class Order {
     @Column(name = "shipping_fee")
     private double shipFee;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status")
+    @Column(name = "status", nullable = false)
     private OrdersStatus status;
-
 
     @Column(name = "idempotency_key", length = 100)
     private String idempotencyKey;

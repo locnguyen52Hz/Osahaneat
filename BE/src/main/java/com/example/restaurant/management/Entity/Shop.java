@@ -209,4 +209,11 @@ public class Shop {
     public void setTemporarilyClosed(boolean temporarilyClosed) {
         this.temporarilyClosed = temporarilyClosed;
     }
+
+
+    public boolean isOpenAt(LocalTime timestamps) {
+        return !temporarilyClosed && !timestamps.isBefore(openTime) && timestamps.isBefore(closeTime);
+    }
+
+
 }

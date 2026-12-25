@@ -9,10 +9,12 @@ public class OrderTimeLineRowDto {
     // o.id
     private Integer orderId;
 
-    // osh.status
-    private OrdersStatus ohsStatus;
+    // osh.fromStatus
+    private OrdersStatus fromStatus;
 
-    private OrdersStatus currentStatus;
+    private OrdersStatus toStatus;
+
+    private OrdersStatus status;
 
     // osh.start_time
     private Instant startTime;
@@ -68,10 +70,10 @@ public class OrderTimeLineRowDto {
                                Integer shopId,
                                String shopName,
                                String shopAddress,
-                               OrdersStatus currentStatus,
-                               OrdersStatus ohsStatus,
+                               OrdersStatus status,
+                               OrdersStatus fromStatus,
+                               OrdersStatus toStatus,
                                Instant startTime,
-                               Instant endTime,
                                double fromLatitude,
                                double fromLongitude,
                                double toLatitude,
@@ -90,14 +92,14 @@ public class OrderTimeLineRowDto {
         this.shopId = shopId;
         this.shopName = shopName;
         this.shopAddress = shopAddress;
-        this.currentStatus = currentStatus;
+        this.status = status;
         this.startTime = startTime;
-        this.endTime = endTime;
         this.fromLocation = new Location( fromLongitude,fromLatitude);
         this.toLocation = new Location(toLongitude,toLatitude);
         this.createdAt = createdAt;
-        this.ohsStatus = ohsStatus;
+        this.fromStatus = fromStatus;
         this.estimatedDeliveryTime = estimatedDeliveryTime;
+        this.toStatus = toStatus;
     }
 
     public Integer getOrderId() {
@@ -210,20 +212,20 @@ public class OrderTimeLineRowDto {
         return shopAddress;
     }
 
-    public OrdersStatus getOhsStatus() {
-        return ohsStatus;
+    public OrdersStatus getFromStatus() {
+        return fromStatus;
     }
 
-    public void setOhsStatus(OrdersStatus ohsStatus) {
-        this.ohsStatus = ohsStatus;
+    public void setFromStatus(OrdersStatus fromStatus) {
+        this.fromStatus = fromStatus;
     }
 
-    public OrdersStatus getCurrentStatus() {
-        return currentStatus;
+    public OrdersStatus getStatus() {
+        return status;
     }
 
-    public void setCurrentStatus(OrdersStatus currentStatus) {
-        this.currentStatus = currentStatus;
+    public void setStatus(OrdersStatus status) {
+        this.status = status;
     }
 
     public Location getFromLocation() {
@@ -260,5 +262,13 @@ public class OrderTimeLineRowDto {
 
     public void setEstimatedDeliveryTime(double estimatedDeliveryTime) {
         this.estimatedDeliveryTime = estimatedDeliveryTime;
+    }
+
+    public OrdersStatus getToStatus() {
+        return toStatus;
+    }
+
+    public void setToStatus(OrdersStatus toStatus) {
+        this.toStatus = toStatus;
     }
 }

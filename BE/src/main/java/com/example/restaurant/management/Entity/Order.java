@@ -2,9 +2,10 @@ package com.example.restaurant.management.Entity;
 
 import com.example.restaurant.management.Enums.ActorType;
 import com.example.restaurant.management.Enums.CancellationReasonCode;
-import com.example.restaurant.management.dto.Location;
 import com.example.restaurant.management.Enums.OrdersStatus;
+import com.example.restaurant.management.dto.Location;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.PositiveOrZero;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -22,15 +23,15 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrdersItem> orderItems;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
 
-    @ManyToOne
-    @JoinColumn(name = "shop_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shop_id", nullable = false, updatable = false)
     private Shop shop;
 
-    @Column(name = "delivered_to", nullable = false)
+    @Column(name = "delivered_to", nullable = false, updatable = false, length = 255)
     private String deliveredTo;
 
     @Column(name = "estimated_delivery_time", nullable = false, updatable = false)
@@ -39,53 +40,55 @@ public class Order {
     // FROM LOCATION
     @Embedded
     @AttributeOverrides({
-            @AttributeOverride(name = "latitude", column = @Column(name = "from_lat", nullable = false)),
-            @AttributeOverride(name = "longitude", column = @Column(name = "from_longitude", nullable = false))
+            @AttributeOverride(name = "latitude", column = @Column(name = "from_lat", nullable = false, updatable = false)),
+            @AttributeOverride(name = "longitude", column = @Column(name = "from_longitude", nullable = false, updatable = false))
     })
     private Location fromLocation;
 
     // TO LOCATION
     @Embedded
     @AttributeOverrides({
-            @AttributeOverride(name = "latitude", column = @Column(name = "to_lat", nullable = false)),
-            @AttributeOverride(name = "longitude", column = @Column(name = "to_longitude", nullable = false))
+            @AttributeOverride(name = "latitude", column = @Column(name = "to_lat", nullable = false, updatable = false)),
+            @AttributeOverride(name = "longitude", column = @Column(name = "to_longitude", nullable = false, updatable = false)),
     })
     private Location toLocation;
 
-    @Column(name = "distance")
+    @Column(name = "distance", nullable = false, updatable = false)
     private double distance;
 
-    @Column(name = "note")
+    @Column(name = "note", length = 255)
     private String note;
 
-    @Column(name = "total_amount", nullable = false)
+    @Column(name = "total_amount", nullable = false, updatable = false)
+    @PositiveOrZero(message = "Total amount must be greater than or equal to 0")
     private double totalAmount;
 
-    @Column(name = "subtotal")
+    @Column(name = "subtotal", nullable = false, updatable = false)
     private double subtotal;
 
-    @Column(name = "shipping_fee")
+    @Column(name = "shipping_fee", nullable = false)
+    @PositiveOrZero(message = "Shipping fee must be greater than or equal to 0")
     private double shipFee;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private OrdersStatus status;
 
-    @Column(name = "idempotency_key", length = 100)
+    @Column(name = "idempotency_key", length = 100, nullable = false, updatable = false)
     private String idempotencyKey;
 
-    @Column(name = "service_date", nullable = false)
+    @Column(name = "service_date", nullable = false, updatable = false)
     private LocalDate serviceDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "cancelled_by")
+    @Column(name = "cancelled_by", length = 20)
     private ActorType cancelledBy;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "cancellation_reason_code")
+    @Column(name = "cancellation_reason_code", length = 50)
     private CancellationReasonCode cancellationReasonCode;
 
     @Column(name = "cancellation_note", length = 500)
@@ -99,6 +102,7 @@ public class Order {
     private List<OrderStatusHistory> statusHistories = new ArrayList<>();
 
     @Version
+    @Column(nullable = false)
     private Integer version;
 
     // ================= GETTER / SETTER =================

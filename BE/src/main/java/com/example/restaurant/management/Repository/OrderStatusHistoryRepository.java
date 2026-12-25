@@ -8,30 +8,19 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrderStatusHistoryRepository extends JpaRepository<OrderStatusHistory, Integer> {
-
-    @Query("SELECT h" +
-           " FROM OrderStatusHistory h" +
-           " WHERE h.order.id = :orderId AND h.endTime IS NULL")
-    OrderStatusHistory findCurrentStatus(@Param("orderId") Integer orderId);
-
-    @Query("""
-                SELECT h.order.id, h.status
-                FROM OrderStatusHistory h
-                WHERE h.endTime IS NULL
-                  AND h.order.id IN :orderIds
-            """)
-    List<Object[]> findCurrentStatuses(@Param("orderIds") List<Integer> orderIds);
-
 
     @Query("""
                 SELECT osh
                 FROM OrderStatusHistory osh
                 WHERE osh.order.id = :orderId
-                ORDER BY osh.startTime
+                ORDER BY osh.createdAt
             """)
     List<OrderStatusHistory> findTimelineByOrderId(@Param("orderId") Integer orderId);
 
+
+    Optional<OrderStatusHistory> findFirstByOrder_IdOrderByCreatedAtDescIdDesc(Integer orderId);
 }

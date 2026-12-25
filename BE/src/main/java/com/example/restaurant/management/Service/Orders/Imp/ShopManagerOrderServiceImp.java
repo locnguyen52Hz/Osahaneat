@@ -86,42 +86,31 @@ public class ShopManagerOrderServiceImp implements OrdersService {
         OrdersDto ordersDTO = new OrdersDto();
 
         // 1. lấy current status
-        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(orders.getId());
+//        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(orders.getId());
 
 
         // 2. validate
-        if (!currentStatus.getStatus().equals(OrdersStatus.CANCELLED) && !currentStatus.getStatus().equals(OrdersStatus.COMPLETED)) {
-            ordersHelper.applyNewStatus(orders, currentStatus, newStatus);
-
-            //3. save
-            orders.setStatus(newStatus);
-            ordersRepository.save(orders);
-
-            // build dot
-            ordersDTO.setPartnerName(orders.getShop().getShopName());
-            ordersDTO.setPartnerId(orders.getUser().getId());
-
-            List<OrdersItem> ordersItems = ordersItemRepository.findByOrderId(orders.getId());
-            ordersDTO.setFoods(ordersHelper.mapOrderItems(ordersItems));
-            ordersDTO.setOrderId(orders.getId());
-            ordersDTO.setStatus(newStatus.toString());
-        } else {
-            throw new IllegalStateException("Update failed");
-        }
+//        if (!currentStatus.getStatus().equals(OrdersStatus.CANCELLED) && !currentStatus.getStatus().equals(OrdersStatus.COMPLETED)) {
+//            ordersHelper.applyNewStatus(orders, currentStatus, newStatus);
+//
+//            //3. save
+//            orders.setStatus(newStatus);
+//            ordersRepository.save(orders);
+//
+//            // build dot
+//            ordersDTO.setPartnerName(orders.getShop().getShopName());
+//            ordersDTO.setPartnerId(orders.getUser().getId());
+//
+//            List<OrdersItem> ordersItems = ordersItemRepository.findByOrderId(orders.getId());
+//            ordersDTO.setFoods(ordersHelper.mapOrderItems(ordersItems));
+//            ordersDTO.setOrderId(orders.getId());
+//            ordersDTO.setStatus(newStatus.toString());
+//        } else {
+//            throw new IllegalStateException("Update failed");
+//        }
         return ordersDTO;
     }
 
-    @Override
-    public Page<OrdersDto> getOrdersWithPage(Integer userId, int page, int pageSize) {
-        Pageable pageable = PageRequest.of(page, pageSize);
-        return ordersRepository.findListOrdersByShopsId(userId, pageable);
-    }
-
-
-    public Page<OrdersDto> getOrdersWithTotalQuantity(Integer userId, int page, int pageSize) {
-        Pageable pageable = PageRequest.of(page, pageSize);
-        return ordersRepository.findOrdersWithQuantity(userId, pageable);
-    }
 
     @Override
     public Page<OrdersDto> getPreviousOrders(Integer userId, int page) {
@@ -176,18 +165,18 @@ public class ShopManagerOrderServiceImp implements OrdersService {
         List<OrderTimelineItemDto> timeline = new ArrayList<>();
         OrderTimelineResponseDto response = new OrderTimelineResponseDto();
 
-        for (int i = 0; i < histories.size(); i++) {
-            OrderStatusHistory current = histories.get(i);
-            OrderTimelineItemDto dto = new OrderTimelineItemDto();
-            dto.setStatus(current.getStatus());
-            dto.setStartTime(current.getStartTime());
-            dto.setEndTime(current.getEndTime());
-            if (current.getStatus() == OrdersStatus.CANCELLED && i > 0) {
-                dto.setCancelledFrom(histories.get(i - 1).getStatus());
-
-            }
-            timeline.add(dto);
-        }
+//        for (int i = 0; i < histories.size(); i++) {
+//            OrderStatusHistory current = histories.get(i);
+//            OrderTimelineItemDto dto = new OrderTimelineItemDto();
+//            dto.setStatus(current.getStatus());
+//            dto.setStartTime(current.getStartTime());
+//            dto.setEndTime(current.getEndTime());
+//            if (current.getStatus() == OrdersStatus.CANCELLED && i > 0) {
+//                dto.setCancelledFrom(histories.get(i - 1).getStatus());
+//
+//            }
+//            timeline.add(dto);
+//        }
         response.setCurrentStatus(order.getStatus());
         response.setStatuses(timeline);
 
@@ -195,11 +184,6 @@ public class ShopManagerOrderServiceImp implements OrdersService {
         return response;
     }
 
-
-    @Override
-    public Page<OrderTimeLineDto> getActiveOrdersWithPage(Integer userId, int page) {
-        return Page.empty();
-    }
 
 
 }

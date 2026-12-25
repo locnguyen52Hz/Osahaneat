@@ -164,13 +164,13 @@ public class OrdersHelper {
                         dto.setCreatedAt(row.getCreatedAt());
                         dto.setFromLocation(row.getFromLocation());
                         dto.setToLocation(row.getToLocation());
-                        dto.setStatus(row.getCurrentStatus());
+                        dto.setStatus(row.getStatus());
                         dto.setEstimatedDeliveryTime(row.getEstimatedDeliveryTime());
                         return dto;
                     }
             );
             order.getStatuses().add(new StatusDto(
-                            row.getOhsStatus(),
+                            row.getFromStatus(),
                             row.getStartTime(),
                             row.getEndTime()
                     )

@@ -47,32 +47,6 @@ public class CommonOrdersService {
     UserSecurityService userSecurityService;
 
 
-    public Page<OrdersDto> getOrders(String authHeader, int page, int pageSize, boolean includeTotalQuantity) {
-        UserSecurityContext userSecurityContext = userSecurityService.getUserSecurityContext(authHeader);
-
-        if (!includeTotalQuantity) {
-            return switch (userSecurityContext.role()) {
-                case ROLE_SHOP_MANAGER -> shopManagerOrderServiceImp.getOrdersWithPage(userSecurityContext.userId(), page, pageSize);
-                case ROLE_BUYER -> buyerOrdersServiceImp.getOrdersWithPage(userSecurityContext.userId(), page, pageSize);
-                default -> throw new RuntimeException("Role not authorized to access categories");
-            };
-        } else {
-            return shopManagerOrderServiceImp.getOrdersWithTotalQuantity(userSecurityContext.userId(), page, pageSize);
-        }
-
-    }
-
-
-    public Page<OrderTimeLineDto> getActiveOrders(String authHeader, int page) {
-        UserSecurityContext userSecurityContext = userSecurityService.getUserSecurityContext(authHeader);
-
-        return switch (userSecurityContext.role()) {
-            case ROLE_BUYER -> buyerOrdersServiceImp.getActiveOrdersWithPage(userSecurityContext.userId(), page);
-//            case "ROLE_SHOP_MANAGER" -> shopManagerOrderServiceImp.getActiveOrders(userID);
-            default -> throw new RuntimeException("Role not found" + userSecurityContext.role());
-        };
-    }
-
 
     public Page<OrdersDto> getPreviousOrders(String authHeader, int page) {
         UserSecurityContext userSecurityContext = userSecurityService.getUserSecurityContext(authHeader);
@@ -92,10 +66,10 @@ public class CommonOrdersService {
         if (order == null) {
             throw new RuntimeException("Orders not found");
         }
-        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(order.getId());
-        if (currentStatus == null) {
-            throw new RuntimeException("Order status history not found");
-        }
+//        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(order.getId());
+//        if (currentStatus == null) {
+//            throw new RuntimeException("Order status history not found");
+//        }
         OrdersDto ordersDTO;
         switch (userSecurityContext.role()) {
             case ROLE_BUYER -> ordersDTO = buyerOrdersServiceImp.updateOrderStatus(newStatus, order);

@@ -1,6 +1,8 @@
 package com.example.restaurant.management.Service.Orders.Imp;
 
+import com.example.restaurant.management.Config.TimeConfig;
 import com.example.restaurant.management.Entity.*;
+import com.example.restaurant.management.Enums.ActorType;
 import com.example.restaurant.management.Enums.OrdersStatus;
 import com.example.restaurant.management.Payload.Request.*;
 import com.example.restaurant.management.Repository.*;
@@ -18,7 +20,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +34,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class BuyerOrdersServiceImp implements OrdersService {
+
 
 
     @Autowired
@@ -64,6 +70,13 @@ public class BuyerOrdersServiceImp implements OrdersService {
     @Autowired
     RatingRepository ratingRepository;
 
+
+    private final Clock clock;
+    public BuyerOrdersServiceImp(Clock clock) {
+        this.clock = clock;
+    }
+
+
     @Override
     public OrderTimelineResponseDto getOrderTimelineItems(Integer userId, Integer orderId) {
         return null;
@@ -91,6 +104,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
         ordersRequest.setNote(request.getNote());
         ordersRequest.setFromLatitude(request.getFromLatitude());
         ordersRequest.setFromLongitude(request.getFromLongitude());
+        ordersRequest.setIdempotencyKey(request.getIdempotencyKey());
 
         return createOrder(ordersRequest, authHeader);
     }
@@ -118,6 +132,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
         ordersRequest.setFromLatitude(request.getFromLatitude());
         ordersRequest.setFromLongitude(request.getFromLongitude());
         ordersRequest.setFoods(ordersItems);
+        ordersRequest.setIdempotencyKey(request.getIdempotencyKey());
         cartRepository.delete(cart);
         return createOrder(ordersRequest, authHeader);
 
@@ -137,6 +152,14 @@ public class BuyerOrdersServiceImp implements OrdersService {
         Shop shop = shopsRepository.findById(ordersRequest.getShopId()).orElseThrow(()
                 -> new EntityNotFoundException("Shop not found"));
 
+        Instant now = Instant.now(clock);
+        LocalTime time = now.atZone(TimeConfig.BUSINESS_ZONE).toLocalTime();
+
+        if (!shop.isOpenAt(time)){
+            // TODO(order-rewrite): ném ShopClosedException, trả 422 kèm giờ mở
+            throw new RuntimeException("Shop is not open at this time");
+        }
+
         // Tạo order
         Order order = new Order();
         order.setUser(user);
@@ -145,8 +168,10 @@ public class BuyerOrdersServiceImp implements OrdersService {
         order.setNote(ordersRequest.getNote());
         order.setFromLocation(new Location(ordersRequest.getFromLongitude(), ordersRequest.getFromLatitude()));
         order.setToLocation(new Location(shop.getLongitude(), shop.getLatitude()));
-        order.setCreatedAt(Instant.now());
+        order.setCreatedAt(now);
+        order.setServiceDate(LocalDate.ofInstant(now, TimeConfig.BUSINESS_ZONE));
         order.setStatus(OrdersStatus.PENDING);
+        order.setIdempotencyKey(ordersRequest.getIdempotencyKey());
 
 
         OsrmResponse routes = routesService.getRoutes(order.getFromLocation(), order.getToLocation());
@@ -161,8 +186,10 @@ public class BuyerOrdersServiceImp implements OrdersService {
 
         // set status
         OrderStatusHistory orderStatusHistory = new OrderStatusHistory();
-        orderStatusHistory.setStatus(OrdersStatus.PENDING);
-        orderStatusHistory.setStartTime(Instant.now());
+        orderStatusHistory.setActorUserId( buyerId);
+        orderStatusHistory.setActorType(ActorType.BUYER);
+        orderStatusHistory.setToStatus( OrdersStatus.PENDING);
+        orderStatusHistory.setCreatedAt(now);
         orderStatusHistory.setOrder(order);
         order.getStatusHistories().add(orderStatusHistory);
 
@@ -220,7 +247,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
         ordersDTO.setOrderId(order.getId());
         ordersDTO.setNote(order.getNote());
         ordersDTO.setDeliveredTo(order.getDeliveredTo());
-        ordersDTO.setStatus(orderStatusHistory.getStatus().toString());
+//        ordersDTO.setStatus(orderStatusHistory.getStatus().toString());
         ordersDTO.setSubtotal(order.getSubtotal());
         ordersDTO.setDistance(order.getDistance());
         ordersDTO.setShippingFee(order.getShipFee());
@@ -239,31 +266,31 @@ public class BuyerOrdersServiceImp implements OrdersService {
         OrdersDto ordersDTO = new OrdersDto();
 
         // 1. Lấy current status trong transaction
-        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(orders.getId());
+//        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(orders.getId());
 
         // 2. Validate
-        if (currentStatus.getStatus().equals(OrdersStatus.PENDING) && newStatus.equals(OrdersStatus.CANCELLED)) {
-
-            // 3. Apply change (chỉ modify memory)
-            ordersHelper.applyNewStatus(orders, currentStatus, newStatus);
-
-            //  4. SAVE
-            orders.setStatus(newStatus);
-            ordersRepository.save(orders);
-
-            // 5. Build DTO
-            ordersDTO.setPartnerName(orders.getShop().getShopName());
-            ordersDTO.setPartnerId(orders.getShop().getManager().getId());
-
-            List<OrdersItem> ordersItems = ordersItemRepository.findByOrderId(orders.getId());
-
-            ordersDTO.setFoods(ordersHelper.mapOrderItems(ordersItems));
-            ordersDTO.setOrderId(orders.getId());
-            ordersDTO.setStatus(newStatus.toString());
-
-        } else {
-            throw new IllegalStateException("Update failed");
-        }
+//        if (currentStatus.getStatus().equals(OrdersStatus.PENDING) && newStatus.equals(OrdersStatus.CANCELLED)) {
+//
+//            // 3. Apply change (chỉ modify memory)
+//            ordersHelper.applyNewStatus(orders, currentStatus, newStatus);
+//
+//            //  4. SAVE
+//            orders.setStatus(newStatus);
+//            ordersRepository.save(orders);
+//
+//            // 5. Build DTO
+//            ordersDTO.setPartnerName(orders.getShop().getShopName());
+//            ordersDTO.setPartnerId(orders.getShop().getManager().getId());
+//
+//            List<OrdersItem> ordersItems = ordersItemRepository.findByOrderId(orders.getId());
+//
+//            ordersDTO.setFoods(ordersHelper.mapOrderItems(ordersItems));
+//            ordersDTO.setOrderId(orders.getId());
+//            ordersDTO.setStatus(newStatus.toString());
+//
+//        } else {
+//            throw new IllegalStateException("Update failed");
+//        }
 
         return ordersDTO;
     }
@@ -273,19 +300,6 @@ public class BuyerOrdersServiceImp implements OrdersService {
         ordersDTO = ordersHelper.calculateOrderPrice(ordersRequest);
         return ordersDTO;
     }
-
-
-    @Override
-    public Page<OrdersDto> getOrdersWithPage(Integer userId, int page, int pageSize) {
-        User user = userRepository.findUserById(userId);
-        if (user == null) {
-            throw new RuntimeException("User not found");
-        }
-
-        Pageable pageable = PageRequest.of(page, pageSize);
-        return ordersRepository.findListOrdersByUserId(user.getId(), pageable);
-    }
-
 
     @Override
     public List<OrderItemDto> getListOrderItems(Integer userId, Integer orderId) {
@@ -318,12 +332,15 @@ public class BuyerOrdersServiceImp implements OrdersService {
     }
 
 
-    @Override
-    public Page<OrderTimeLineDto> getActiveOrdersWithPage(Integer userId, int page) {
+    public Page<OrderTimeLineDto> getActiveOrdersWithPage(String authorization, int page) {
+        Integer userId = jwtHelper.getUserID(authorization);
+        User user = userRepository.findUserById(userId);
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
         Pageable pageable = PageRequest.of(page, 9);
         Page<Integer> orderIdPage = ordersRepository.getActiveOrderIdsByUserId(userId, pageable);
         List<Integer> orderIds = orderIdPage.getContent();
-
 
         if (orderIds.isEmpty()) {
             return Page.empty(pageable);

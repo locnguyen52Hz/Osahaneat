@@ -23,6 +23,11 @@ public class CreateOrderFromCartRequest {
     @NotBlank
     private String deliveredTo;
 
+
+    @NotBlank
+    @Length(max = 100)
+    private String idempotencyKey;
+
     @Length(max = 500)
     private String note;
 
@@ -64,5 +69,13 @@ public class CreateOrderFromCartRequest {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public void setIdempotencyKey(String idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
     }
 }

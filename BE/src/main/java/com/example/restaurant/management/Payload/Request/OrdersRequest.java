@@ -10,14 +10,20 @@ public class OrdersRequest {
     @NotNull
     private Integer shopId;
 
+
+    @NotBlank
+    @Length(max = 100)
+    private String idempotencyKey;
+
     @NotEmpty
     @Valid
     private List<OrdersItemRequest> foods;
 
     @NotBlank
+    @Length(max = 255)
     private String deliveredTo;
 
-    @Length(max = 500)
+    @Length(max = 255)
     private String note;
 
     @NotNull
@@ -29,7 +35,6 @@ public class OrdersRequest {
     @DecimalMin("-180.0")
     @DecimalMax("180.0")
     private Double fromLongitude;
-
 
     public double getFromLatitude() {
         return fromLatitude;
@@ -47,6 +52,21 @@ public class OrdersRequest {
         this.fromLongitude = fromLongitude;
     }
 
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public void setIdempotencyKey(String idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
+    }
+
+    public void setFromLatitude(Double fromLatitude) {
+        this.fromLatitude = fromLatitude;
+    }
+
+    public void setFromLongitude(Double fromLongitude) {
+        this.fromLongitude = fromLongitude;
+    }
 
     public String getNote() {
         return note;

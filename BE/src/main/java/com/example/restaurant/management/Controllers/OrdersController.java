@@ -103,28 +103,6 @@ public class OrdersController {
         return new ResponseEntity<>(responseData, HttpStatus.OK);
     }
 
-    @GetMapping("/all")
-    @PreAuthorize("hasAnyRole('SHOP_MANAGER','BUYER')")
-    public ResponseEntity<ResponseData> getOrders(@RequestHeader("Authorization") String authorization,
-                                                  @RequestParam int page,
-                                                  @RequestParam(required = false, defaultValue = "10") int pageSize,
-                                                  @RequestParam(required = false, defaultValue = "false") boolean includeTotalQuantity) {
-
-        Page<OrdersDto> ordersDTOS = commonOrdersService.getOrders(authorization, page, pageSize, includeTotalQuantity);
-        ResponseData responseData = new ResponseData();
-        Map<String, Object> map = new HashMap<>();
-        map.put("list", ordersDTOS.getContent());
-        map.put("totalElement", ordersDTOS.getTotalElements());
-        map.put("page", ordersDTOS.getNumber());
-        map.put("size", ordersDTOS.getSize());
-        map.put("totalPages", ordersDTOS.getTotalPages());
-        responseData.setData(map);
-        responseData.setSuccess(true);
-//        responseData.setData(ordersDTOS);
-
-        return ResponseEntity.ok(responseData);
-    }
-
 
     @PostMapping("shipping-fee")
     @PreAuthorize("hasAnyRole('ROLE_BUYER')")
@@ -153,9 +131,9 @@ public class OrdersController {
 
 
     @GetMapping("/active")
-    @PreAuthorize("hasAnyRole('ROLE_BUYER', 'ROLE_SHOP_MANAGER')")
+    @PreAuthorize("hasAnyRole('ROLE_BUYER')")
     public ResponseEntity<?> getActiveOrders(@RequestHeader("Authorization") String authorization, int page) {
-        Page<OrderTimeLineDto> result = commonOrdersService.getActiveOrders(authorization, page);
+        Page<OrderTimeLineDto> result = buyerOrdersServiceImp.getActiveOrdersWithPage(authorization, page);
         ResponseData responseData = new ResponseData();
         Map<String, Object> map = new HashMap<>();
         map.put("list", result.getContent());

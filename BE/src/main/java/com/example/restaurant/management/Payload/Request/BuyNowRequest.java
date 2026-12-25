@@ -30,6 +30,11 @@ public class BuyNowRequest {
     @DecimalMax("180.0")
     private Double fromLongitude;
 
+
+    @NotBlank
+    @Length(max = 100)
+    private String idempotencyKey;
+
     public Integer getFoodId() {
         return foodId;
     }
@@ -76,5 +81,25 @@ public class BuyNowRequest {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public void setFromLatitude(Double fromLatitude) {
+        this.fromLatitude = fromLatitude;
+    }
+
+    public void setFromLongitude(Double fromLongitude) {
+        this.fromLongitude = fromLongitude;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public void setIdempotencyKey(String idempotencyKey) {
+        this.idempotencyKey = idempotencyKey;
     }
 }

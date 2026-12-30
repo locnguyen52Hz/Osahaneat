@@ -14,7 +14,6 @@ import java.util.List;
 
 public interface OrdersService {
     OrdersDto getOrderDetails(Integer orderId, Integer userId);
-    OrdersDto updateOrderStatus(OrdersStatus newStatus, Order orders);
     Page<OrdersDto> getPreviousOrders(Integer userId, int page);
     List<OrderItemDto> getListOrderItems(Integer userId, Integer orderId);
     OrderTimelineResponseDto getOrderTimelineItems(Integer userId, Integer orderId);

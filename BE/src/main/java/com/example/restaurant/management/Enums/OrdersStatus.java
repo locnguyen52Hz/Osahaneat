@@ -5,5 +5,14 @@ public enum OrdersStatus {
     PROCESSING,// đang thực hiện
     SHIPPING, // đang vận chuyển
     COMPLETED, //hoàn thành
-    CANCELLED, // hủy
+    CANCELLED; // hủy
+
+    public OrdersStatus next() {
+        return switch (this) {
+            case PENDING -> PROCESSING;
+            case PROCESSING -> SHIPPING;
+            case SHIPPING -> COMPLETED;
+            default -> null;   // COMPLETED, CANCELLED: trạng thái cuối
+        };
+    }
 }

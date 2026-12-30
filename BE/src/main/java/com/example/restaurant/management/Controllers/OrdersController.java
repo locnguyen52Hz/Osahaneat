@@ -2,14 +2,12 @@ package com.example.restaurant.management.Controllers;
 
 
 import com.example.restaurant.management.Enums.OrdersStatus;
-import com.example.restaurant.management.Payload.Request.BuyNowRequest;
-import com.example.restaurant.management.Payload.Request.CreateOrderFromCartRequest;
-import com.example.restaurant.management.Payload.Request.CreateRatingRequest;
-import com.example.restaurant.management.Payload.Request.OrdersRequest;
+import com.example.restaurant.management.Payload.Request.*;
 import com.example.restaurant.management.Payload.ResponseData;
 import com.example.restaurant.management.Service.NotificationService;
 import com.example.restaurant.management.Service.Orders.CommonOrdersService;
 import com.example.restaurant.management.Service.Orders.Imp.BuyerOrdersServiceImp;
+import com.example.restaurant.management.Service.Orders.Imp.ShopManagerOrderServiceImp;
 import com.example.restaurant.management.dto.OrderItemDto;
 import com.example.restaurant.management.dto.OrderTimeLineDto;
 import com.example.restaurant.management.dto.OrdersDto;
@@ -42,6 +40,9 @@ public class OrdersController {
     @Autowired
     BuyerOrdersServiceImp buyerOrdersServiceImp;
 
+    @Autowired
+    ShopManagerOrderServiceImp shopManagerOrderServiceImp;
+
     @PostMapping("/buy-now")
     @PreAuthorize("hasAnyRole('ROLE_BUYER')")
     public ResponseEntity<?> buyNowOrder(@RequestBody @Valid BuyNowRequest buyNowRequest,
@@ -72,12 +73,12 @@ public class OrdersController {
         return new ResponseEntity<>(responseData, HttpStatus.OK);
     }
 
-    @PatchMapping("/{orderId}/status/{status}")
-    @PreAuthorize("hasAnyRole('ROLE_BUYER','ROLE_SHOP_MANAGER')")
+    @PatchMapping("/status")
+    @PreAuthorize("hasAnyRole('ROLE_SHOP_MANAGER')")
     public ResponseEntity<?> updateStatusOrder(@RequestHeader("Authorization") String authorization,
-                                               @PathVariable OrdersStatus status, @PathVariable Integer orderId) {
+                                               @Valid @RequestBody UpdateOrderStatusRequest request) {
         ResponseData responseData = new ResponseData();
-        OrdersDto ordersDTO = commonOrdersService.updateOrderStatus(authorization, status, orderId);
+        OrdersDto ordersDTO = shopManagerOrderServiceImp.updateOrderStatus(authorization, request);
         notificationService.notifyOrderUpdate(ordersDTO);
         responseData.setData(ordersDTO);
         responseData.setMessage("Order updated successfully");

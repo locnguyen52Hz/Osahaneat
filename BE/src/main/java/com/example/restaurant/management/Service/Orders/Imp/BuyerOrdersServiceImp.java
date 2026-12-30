@@ -4,6 +4,8 @@ import com.example.restaurant.management.Config.TimeConfig;
 import com.example.restaurant.management.Entity.*;
 import com.example.restaurant.management.Enums.ActorType;
 import com.example.restaurant.management.Enums.OrdersStatus;
+import com.example.restaurant.management.Excetion.InvalidRequestException;
+import com.example.restaurant.management.Excetion.ShopClosedException;
 import com.example.restaurant.management.Payload.Request.*;
 import com.example.restaurant.management.Repository.*;
 import com.example.restaurant.management.Service.Orders.OrdersHelper;
@@ -34,7 +36,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class BuyerOrdersServiceImp implements OrdersService {
-
 
 
     @Autowired
@@ -72,6 +73,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
 
 
     private final Clock clock;
+
     public BuyerOrdersServiceImp(Clock clock) {
         this.clock = clock;
     }
@@ -116,7 +118,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
 
         Cart cart = cartRepository.findCartWithItemsAndFood(buyerId, shopId);
         if (cart == null) {
-            throw new RuntimeException("Cart not found");
+            throw new EntityNotFoundException("Cart not found");
         }
         List<OrdersItemRequest> ordersItems = new ArrayList<>();
         for (CartItem cartItem : cart.getCartItems()) {
@@ -146,7 +148,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
 
         User user = userRepository.findUserById(buyerId);
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new EntityNotFoundException("User not found");
         }
 
         Shop shop = shopsRepository.findById(ordersRequest.getShopId()).orElseThrow(()
@@ -155,9 +157,8 @@ public class BuyerOrdersServiceImp implements OrdersService {
         Instant now = Instant.now(clock);
         LocalTime time = now.atZone(TimeConfig.BUSINESS_ZONE).toLocalTime();
 
-        if (!shop.isOpenAt(time)){
-            // TODO(order-rewrite): ném ShopClosedException, trả 422 kèm giờ mở
-            throw new RuntimeException("Shop is not open at this time");
+        if (!shop.isOpenAt(time)) {
+            throw new ShopClosedException("Cửa hàng hiện không nhận đơn");
         }
 
         // Tạo order
@@ -186,9 +187,9 @@ public class BuyerOrdersServiceImp implements OrdersService {
 
         // set status
         OrderStatusHistory orderStatusHistory = new OrderStatusHistory();
-        orderStatusHistory.setActorUserId( buyerId);
+        orderStatusHistory.setActorUserId(buyerId);
         orderStatusHistory.setActorType(ActorType.BUYER);
-        orderStatusHistory.setToStatus( OrdersStatus.PENDING);
+        orderStatusHistory.setToStatus(OrdersStatus.PENDING);
         orderStatusHistory.setCreatedAt(now);
         orderStatusHistory.setOrder(order);
         order.getStatusHistories().add(orderStatusHistory);
@@ -215,7 +216,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
                     .orElseThrow(() -> new EntityNotFoundException("Food not found"));
 
             if (!food.getShop().getId().equals(shop.getId())) {
-                throw new IllegalArgumentException("Food does not belong to this shop");
+                throw new InvalidRequestException("Food does not belong to this shop");
             }
             ordersItem.setFood(food);
             ordersItem.setQuantity(foodRequest.getQuantity());
@@ -247,53 +248,16 @@ public class BuyerOrdersServiceImp implements OrdersService {
         ordersDTO.setOrderId(order.getId());
         ordersDTO.setNote(order.getNote());
         ordersDTO.setDeliveredTo(order.getDeliveredTo());
-//        ordersDTO.setStatus(orderStatusHistory.getStatus().toString());
         ordersDTO.setSubtotal(order.getSubtotal());
         ordersDTO.setDistance(order.getDistance());
         ordersDTO.setShippingFee(order.getShipFee());
         ordersDTO.setCreatedAt(order.getCreatedAt());
         ordersDTO.setTotalAmount(order.getTotalAmount());
         ordersDTO.setFoods(ordersHelper.mapOrderItems(ordersItems));
-
+        ordersDTO.setStatus(order.getStatus().toString());
         return ordersDTO;
     }
 
-
-    @Override
-    @Transactional
-    public OrdersDto updateOrderStatus(OrdersStatus newStatus, Order orders) {
-
-        OrdersDto ordersDTO = new OrdersDto();
-
-        // 1. Lấy current status trong transaction
-//        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(orders.getId());
-
-        // 2. Validate
-//        if (currentStatus.getStatus().equals(OrdersStatus.PENDING) && newStatus.equals(OrdersStatus.CANCELLED)) {
-//
-//            // 3. Apply change (chỉ modify memory)
-//            ordersHelper.applyNewStatus(orders, currentStatus, newStatus);
-//
-//            //  4. SAVE
-//            orders.setStatus(newStatus);
-//            ordersRepository.save(orders);
-//
-//            // 5. Build DTO
-//            ordersDTO.setPartnerName(orders.getShop().getShopName());
-//            ordersDTO.setPartnerId(orders.getShop().getManager().getId());
-//
-//            List<OrdersItem> ordersItems = ordersItemRepository.findByOrderId(orders.getId());
-//
-//            ordersDTO.setFoods(ordersHelper.mapOrderItems(ordersItems));
-//            ordersDTO.setOrderId(orders.getId());
-//            ordersDTO.setStatus(newStatus.toString());
-//
-//        } else {
-//            throw new IllegalStateException("Update failed");
-//        }
-
-        return ordersDTO;
-    }
 
     public OrdersDto getShippingFee(OrdersRequest ordersRequest) {
         OrdersDto ordersDTO;
@@ -396,6 +360,7 @@ public class BuyerOrdersServiceImp implements OrdersService {
         shopsRepository.save(shop);
         return orderRating;
     }
+
     @Override
     public OrdersDto getOrderDetails(Integer orderId, Integer userId) {
         return null;

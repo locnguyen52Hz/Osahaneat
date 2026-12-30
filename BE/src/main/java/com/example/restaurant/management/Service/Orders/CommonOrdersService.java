@@ -59,27 +59,6 @@ public class CommonOrdersService {
     }
 
 
-    public OrdersDto updateOrderStatus(String authHeader, OrdersStatus newStatus, Integer orderId) {
-        UserSecurityContext userSecurityContext = userSecurityService.getUserSecurityContext(authHeader);
-
-        Order order = ordersRepository.findOrderById(orderId);
-        if (order == null) {
-            throw new RuntimeException("Orders not found");
-        }
-//        OrderStatusHistory currentStatus = orderStatusHistoryRepository.findCurrentStatus(order.getId());
-//        if (currentStatus == null) {
-//            throw new RuntimeException("Order status history not found");
-//        }
-        OrdersDto ordersDTO;
-        switch (userSecurityContext.role()) {
-            case ROLE_BUYER -> ordersDTO = buyerOrdersServiceImp.updateOrderStatus(newStatus, order);
-            case ROLE_SHOP_MANAGER -> ordersDTO = shopManagerOrderServiceImp.updateOrderStatus(newStatus, order);
-            default -> throw new RuntimeException("Role not found" + userSecurityContext.role());
-        }
-        return ordersDTO;
-    }
-
-
     public List<OrderItemDto> getOrdersItems(String authHeader, Integer orderId) {
         UserSecurityContext userSecurityContext = userSecurityService.getUserSecurityContext(authHeader);
 
